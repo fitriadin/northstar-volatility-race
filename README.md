@@ -38,7 +38,7 @@ turnover, instead of a leveraged lottery ticket.
   loss within a 12h split or >0.75% total; a short order rejection disables
   shorting that symbol for the rest of the race.
 - Fill-count insurance: if fills are projected below the ≥10 gate by
-  mid-race, tiny $300 BTC round-trip probes (20 minutes apart) top them up.
+  mid-race, tiny $120 BTC round-trip probes (20 minutes apart) top them up.
 - Clock: no new probe orders after 11:00Z on 2026-12-23; flatten everything
   from 10:30Z; flat well before the 12:00Z deadline.
 

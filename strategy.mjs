@@ -36,8 +36,8 @@ export const CONFIG = {
   splitLossCap: 0.006, // flatten + halt for the rest of the 12h split
   totalLossCap: 0.0075, // flatten + halt for the rest of the race
   // Fill-count insurance: tiny round-trip probes if fills are projected short.
-  probeUsd: 300,
-  probeTargetFills: 14,
+  probeUsd: 120, // tiny: fee drag on probes must stay negligible vs equity
+  probeTargetFills: 12,
   // Race clock (UTC).
   raceStart: '2026-12-22T12:00:00Z',
   splitBoundary: '2026-12-23T00:00:00Z',
