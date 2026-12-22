@@ -21,9 +21,14 @@ turnover, instead of a leveraged lottery ticket.
   marked against Kraken — so the price feed is Kraken's public REST API
   (hourly OHLC + ticker, no keys).
 - Signal per asset (hourly bars): `score = clamp(((EMA9 − EMA21)/EMA21)/0.004, −1, 1)`,
-  scaled ×0.4 when price is on the wrong side of the 50h SMA. Long or short.
+  scaled ×0.4 when price is on the wrong side of the 50h SMA. **Long-only**:
+  predicted.gg crypto spot is cash-only (verified live — a sell exceeding
+  holdings is refused with HTTP 422 `cash_only`, and there are no crypto
+  perps), so negative scores mean "hold cash", never short.
 - Sizing: inverse-volatility allocation (48h realized vol, 12h horizon) of a
-  hard **gross cap of 18% of equity**, max 10% per asset. No leverage.
+  hard **gross cap of 12% of equity**, max 8% per asset. No leverage. When
+  no asset has a positive trend score the bot sits in cash and waits for a
+  flip, rather than paying variance tax for a falling knife.
 - Execution (`bot.mjs`): poll every 5 minutes; rebalance only when the total
   target-weight change exceeds 6% of equity; orders tranched at ≤4% of
   equity; every order tagged `mf1.<commit8>.<n>` with a persistent monotonic
@@ -40,24 +45,29 @@ turnover, instead of a leveraged lottery ticket.
 ## Measured backtest (`node backtest.mjs`)
 
 Kraken hourly BTC/ETH/SOL, 721 aligned bars, strategy window
-2026-11-24T14:00Z – 2026-12-22T12:00Z (a falling market: BTC −24.8%,
-ETH −13.2%, SOL −17.9%). Non-overlapping 12h splits (55), assumed cost
+2026-11-24T15:00Z – 2026-12-22T13:00Z (a falling market: BTC −24.3%,
+ETH −12.7%, SOL −17.3%). Non-overlapping 12h splits (55), assumed cost
 10 bps per unit turnover (fee + spread), rebalance check every 6h:
 
 | Variant | Total return | MPPM(γ=10) | Max drawdown | Trades |
 | --- | ---: | ---: | ---: | ---: |
-| **Strategy long/short, gross 18%** | **+2.07%** | **+0.083** | 2.92% | 132 |
-| Strategy long-only, gross 18% | −0.09% | −0.021 | 1.66% | 83 |
+| **Strategy long-only, gross 12% (live)** | **−0.72%** | **−0.052** | 1.22% | 80 |
+| Hypothetical long/short, gross 12% (venue refuses shorts) | +2.07% | +0.102 | 1.55% | 131 |
 | Cash par | 0.00% | 0.000 | 0% | 0 |
-| Buy-and-hold equal-weight | −18.63% | −3.254 | 28.57% | 0 |
+| Buy-and-hold equal-weight | −18.12% | −3.005 | 28.57% | 0 |
 
-Sensitivity: at gross 15% MPPM(γ=10) = +0.079; at gross 24% +0.071 — hence
-the 18% cap. At a punitive 25 bps cost assumption the long/short MPPM falls
-to −0.044 (gross 24% run), so turnover discipline matters more than signal
-strength; the live bot therefore rebalances rarely and tranches small.
-Honest caveat: 28 days in one regime is weak evidence of edge — the sizing
-is deliberately small enough that being wrong costs little under γ=10,
-while still giving a positive-MPPM shot at the paid places.
+Honest read: in a 28-day downtrend no long-only variant beats cash par —
+the trend filter's job is damage limitation (−0.72% vs −18.12% buy-and-hold,
+max drawdown 1.22% vs 28.57%), and smaller gross monotonically improved
+MPPM (gross 10% → −0.039, 18% → −0.075 in offline variants; wider asset
+baskets and always-invested floors were worse). Cash alone can never reach
+a paid place (MPPM must be > 0), so the bot keeps a small 12% gross cap
+ready to deploy the moment an hourly trend flips positive, and otherwise
+waits in cash. Turnover discipline matters: at a punitive 25 bps cost
+assumption every variant degrades materially, so the live bot rebalances
+rarely and tranches small. 28 days in one regime is weak evidence of edge;
+sizing is deliberately small enough that being wrong costs little under
+γ=10, while a trend flip during the race gives a genuine positive-MPPM shot.
 
 ## Files
 

@@ -6,7 +6,8 @@
 // winning shape is therefore small, diversified, trend-aligned exposure with
 // low turnover — not a leveraged lottery ticket (liquidation scores -100).
 //
-// Signal (hourly bars, long/short spot, no leverage):
+// Signal (hourly bars, long-only spot — predicted.gg crypto spot is
+// cash-only, short sells are refused — no leverage):
 //   score = clamp(((EMA9 - EMA21) / EMA21) / 0.004, -1, 1)
 //   halved-plus (x0.4) when price is on the wrong side of the 50h SMA.
 // Sizing: inverse-volatility allocation of a hard gross cap across assets
@@ -21,8 +22,9 @@ export const SYMBOLS = ['BTC-USD', 'ETH-USD', 'SOL-USD'];
 export const KRAKEN_PAIRS = { 'BTC-USD': 'XBTUSD', 'ETH-USD': 'ETHUSD', 'SOL-USD': 'SOLUSD' };
 
 export const CONFIG = {
-  grossCap: 0.18, // max sum |weight| across assets (fraction of equity); backtest-best MPPM near 0.15-0.18
-  perAssetCap: 0.1, // max |weight| for one asset
+  grossCap: 0.12, // max sum of weights (fraction of equity); long-only spot, sized for gamma=10
+  perAssetCap: 0.08, // max weight for one asset
+  longOnly: true, // predicted.gg crypto spot is cash-only: sells cannot exceed holdings (verified live, HTTP 422 cash_only)
   trendScale: 0.004, // EMA spread that maps to a full-strength score
   smaMisalignFactor: 0.4,
   volWindowHours: 48,
@@ -99,7 +101,7 @@ export function targetWeights(closesBySymbol, cfg = CONFIG, opts = {}) {
   for (const symbol of Object.keys(closesBySymbol)) {
     const closes = closesBySymbol[symbol];
     let score = trendScore(closes, closes.length - 1, cfg);
-    if (opts.longOnly && score < 0) score = 0;
+    if ((opts.longOnly ?? cfg.longOnly) && score < 0) score = 0;
     if (score < 0 && opts.disabledShorts?.has(symbol)) score = 0;
     const vol = realizedVol12h(closes, closes.length - 1, cfg.volWindowHours) ?? 0.02;
     const part = score / Math.max(vol, 0.005);

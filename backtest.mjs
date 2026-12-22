@@ -87,8 +87,8 @@ const end = new Date(common.at(-1) * 1000).toISOString();
 console.log(`Kraken hourly BTC/ETH/SOL, ${common.length} aligned bars, strategy window ${start} .. ${end}`);
 console.log(`Assumed cost: ${FEE_BPS} bps per unit turnover (fee+spread), gross cap ${GROSS}, rebalance check 6h, delta>${CONFIG.rebalanceDelta}`);
 console.log('cash par            ', { totalReturnPct: '0.00', mppmGamma10: '0.000' });
-console.log('strategy long/short ', runStrategy(closesBySymbol, common));
-console.log('strategy long-only  ', runStrategy(closesBySymbol, common, { longOnly: true }));
+console.log('strategy long-only (live config) ', runStrategy(closesBySymbol, common, { longOnly: true }));
+console.log('hypothetical long/short (venue refuses shorts) ', runStrategy(closesBySymbol, common));
 const bhCurve = [];
 for (let i = 50; i < common.length; i++) {
   bhCurve.push(100000 * SYMBOLS.reduce((a, s) => a + closesBySymbol[s][i] / closesBySymbol[s][50], 0) / SYMBOLS.length);

@@ -31,12 +31,12 @@ check('trend score signs', () => {
 });
 
 check('target weights respect gross and per-asset caps', () => {
-  const w = targetWeights({ 'BTC-USD': upTrend, 'ETH-USD': downTrend, 'SOL-USD': upTrend });
+  const w = targetWeights({ 'BTC-USD': upTrend, 'ETH-USD': downTrend, 'SOL-USD': upTrend }, { ...CONFIG, longOnly: false });
   const gross = Object.values(w).reduce((a, x) => a + Math.abs(x), 0);
   assert.ok(gross <= CONFIG.grossCap + 1e-9, `gross ${gross}`);
   for (const x of Object.values(w)) assert.ok(Math.abs(x) <= CONFIG.perAssetCap + 1e-9);
   assert.ok(w['BTC-USD'] > 0 && w['ETH-USD'] < 0);
-  const longOnly = targetWeights({ 'BTC-USD': downTrend }, CONFIG, { longOnly: true });
+  const longOnly = targetWeights({ 'BTC-USD': downTrend }); // default config is long-only (cash-only spot)
   assert.equal(longOnly['BTC-USD'], 0);
   const noShort = targetWeights({ 'BTC-USD': downTrend }, CONFIG, { disabledShorts: new Set(['BTC-USD']) });
   assert.equal(noShort['BTC-USD'], 0);
