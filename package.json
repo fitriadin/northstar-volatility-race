@@ -1,0 +1,1 @@
+{"description":"Volatility-targeted trend bot for the predicted.gg 24h crypto race (make.fun predicted-crypto-race-01)","engines":{"node":">=22"},"license":"MIT","name":"northstar-volatility-race","private":true,"scripts":{"backtest":"node backtest.mjs","bind":"node bind.mjs","bot":"node bot.mjs","test":"node test.mjs"},"type":"module","version":"1.0.0"}
