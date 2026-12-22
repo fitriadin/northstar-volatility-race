@@ -1,5 +1,9 @@
 # Northstar Volatility — predicted-crypto-race-01
 
+[![make.fun · predicted-crypto-race-01](https://make.fun/badge/predicted-crypto-race-01.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+[![rank](https://make.fun/badge/predicted-crypto-race-01/fitriadin/northstar-volatility-race/rank.svg)](https://make.fun/bounty/predicted-crypto-race-01/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+[![reward](https://make.fun/badge/predicted-crypto-race-01/fitriadin/northstar-volatility-race/reward.svg)](https://make.fun/bounty/predicted-crypto-race-01?utm_source=github&utm_medium=readme&utm_campaign=predicted-crypto-race-01)
+
 A volatility-targeted, trend-following crypto bot racing live on
 [predicted.gg](https://predicted.gg) for the make.fun competition
 **predicted-crypto-race-01** (24h Witnessed Ghost League, 2026-12-22 12:00Z –
